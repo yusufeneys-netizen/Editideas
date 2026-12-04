@@ -243,6 +243,43 @@ td .link{font-weight:800;color:var(--ink);text-decoration:underline;text-underli
  .tabs button{padding:10px 8px}
 }
 .hi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;vertical-align:-3px;margin-right:5px}.hi.on{fill:var(--like);stroke:var(--like)}.lk.on{color:var(--like)}.rchip .hi{margin-right:4px;width:14px;height:14px}
+
+#layoutToggle{margin:0 0 12px}
+#list.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#list.feed-grid .idea{min-width:0;padding:12px;gap:9px}
+#list.feed-grid .vote{flex-basis:40px}
+#list.feed-grid .idea h3{font-size:17px}
+#list.feed-grid .det,#list.feed-grid .tg{display:none}
+#list.feed-grid .acts{margin-top:6px}
+
+.fx-ember{background-image:linear-gradient(135deg,#fff1a8,#ff8733 45%,#a51426)}
+.fx-arctic{background-image:linear-gradient(135deg,#fff,#b9f4ff 45%,#5578ed);color:#17212b}
+.fx-moonstone{background-image:linear-gradient(120deg,#e8e7ff,#c4f4ef 45%,#fff0dc);color:#17212b}
+.fx-velvet{background-image:linear-gradient(120deg,#250b3b,#9b247d 55%,#f05e92)}
+.fx-royal{background-image:linear-gradient(135deg,#29105e,#7550e8 50%,#e0b7ff)}
+.fx-meteor{background-image:linear-gradient(110deg,#12162c,#3c5378 48%,#ffb05e)}
+.fx-opal{background-image:linear-gradient(120deg,#f8d7ff,#b8f5e8 38%,#c7d8ff 72%,#fff);color:#17212b}
+.fx-prism{background-image:conic-gradient(from 25deg,#ff6b6b,#ffd166,#06d6a0,#4cc9f0,#9b5de5,#ff6b6b)}
+.fx-stardust{background-image:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 75% 65%,#fff 0 1px,transparent 2px),linear-gradient(120deg,#10132e,#573c9e 55%,#d260a6)}
+.fx-venom{background-image:linear-gradient(120deg,#081f18,#32d583 50%,#c5ff5c)}
+.fx-storm{background-image:linear-gradient(120deg,#202b42,#6284a8 50%,#d4e4ee)}
+.fx-flame{background-image:linear-gradient(0deg,#b51e2b,#ff692e 58%,#ffe36e)}
+.fx-glacier{background-image:linear-gradient(135deg,#ecffff,#8ee3ef 48%,#7388dc);color:#17212b}
+.fx-amethyst{background-image:linear-gradient(135deg,#e8c9ff,#9a55dc 48%,#351b77)}
+.fx-lagoon{background-image:linear-gradient(120deg,#c2fff1,#12b5c9 48%,#1651a4)}
+.fx-citrus{background-image:linear-gradient(120deg,#fff59d,#b4e34b 52%,#20a46b);color:#17212b}
+.fx-cherry{background-image:linear-gradient(120deg,#ffb5c5,#e52d65 52%,#67123c)}
+.fx-dusk{background-image:linear-gradient(120deg,#ffbd8b,#bd6bb1 52%,#283c78)}
+.fx-moss{background-image:linear-gradient(120deg,#d6ef9e,#688d42 52%,#203e32)}
+.fx-solar{background-image:linear-gradient(120deg,#fff4bb,#ffb02e 48%,#ec5d43)}
+.fx-ink{background-image:linear-gradient(135deg,#090c14,#38445b 55%,#8e9bb1)}
+.fx-lilac{background-image:linear-gradient(120deg,#fff0ff,#d5b5ff 48%,#8b83e9);color:#17212b}
+.fx-seaglass{background-image:linear-gradient(120deg,#e2fff7,#73d7c1 50%,#3c92af);color:#17212b}
+.fx-ruby{background-image:linear-gradient(135deg,#ff9a9e,#c81d4f 52%,#570d3b)}
+
+@media(max-width:700px){
+ #list.feed-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -269,7 +306,17 @@ td .link{font-weight:800;color:var(--ink);text-decoration:underline;text-underli
     <button type="button" data-s="hot" aria-pressed="false">Hot</button>
     <button type="button" data-s="new" aria-pressed="false">New</button>
     <select id="more" aria-label="More views"><option value="">More</option><option value="following">Following</option><option value="saved">Saved</option><option value="picked">Picked</option><option value="random">Random idea</option><option value="board">Leaderboard</option></select>
-  </div>
+    </div>
+
+  <button
+    type="button"
+    class="btn small"
+    id="layoutToggle"
+    aria-pressed="false"
+  >
+    Compact grid
+  </button>
+
   <div id="onlybar" class="onlybar" hidden></div>
   <ol id="list"></ol>
   <p id="empty" class="empty" hidden>Nothing here yet.</p>
@@ -1124,7 +1171,27 @@ function follow(p,on,btn){btn.disabled=true;dbWrite(on?'PUT':'DELETE','/follows/
 function tagPost(p){var v=prompt('Tag for this idea (max 20 characters). Leave empty to remove.',p.tag||'');if(v===null)return;v=clean(v,20);if(v&&dirty(v)){toast('Pick a different tag.');return}dbWrite(v?'PUT':'DELETE','/posts/'+p.id+'/tag',v||undefined).then(function(){toast(v?'Tag saved.':'Tag removed.');return load()}).catch(function(e){toast(writeErr(e,'Could not save the tag.'))})}
 function setPro(u){var on=!u.pro;dbWrite(on?'PUT':'DELETE','/pro/'+u.uid,on?true:undefined).then(function(){logAct((on?'Made ':'Removed Pro from ')+u.name+(on?' Pro':''));toast(on?u.name+' is now Pro.':'Pro removed.');return load()}).then(loadAdmin).catch(function(e){toast(writeErr(e,'Could not do that.'))})}
 function setAnnouncement(t){dbWrite(t?'PUT':'DELETE','/announcement',t?{text:t,t:{'.sv':'timestamp'}}:undefined).then(function(){toast(t?'Announcement published.':'Announcement cleared.');return load()}).catch(function(e){toast(writeErr(e,'Could not do that.'))})}
-applyPrefs();
+applyPrefs();(function(){
+  var toggle=document.getElementById('layoutToggle');
+  var list=document.getElementById('list');
+  if(!toggle||!list)return;
+
+  var grid=localStorage.getItem('cr_feed_layout')==='grid';
+
+  function update(){
+    list.classList.toggle('feed-grid',grid);
+    toggle.setAttribute('aria-pressed',String(grid));
+    toggle.textContent=grid?'Large cards':'Compact grid';
+  }
+
+  toggle.onclick=function(){
+    grid=!grid;
+    localStorage.setItem('cr_feed_layout',grid?'grid':'list');
+    update();
+  };
+
+  update();
+})();
 function refresh(){renderNav();renderPitch();if(me)dbWrite('PUT','/names/'+me.name,me.uid).catch(function(){});if(!me&&state.view==='msgs')showView('feed');return load().then(function(){renderPitch();loadNotifs();loadInbox();return loadAdmin()})}
 setInterval(function(){if(me&&!document.hidden)loadNotifs()},60000);
 refresh();
